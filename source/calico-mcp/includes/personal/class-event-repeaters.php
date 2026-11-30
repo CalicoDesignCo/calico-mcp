@@ -13,7 +13,7 @@ class Event_Repeaters {
             $name=$child['name']??'';
             if(!Events::safe_key($name)||($child['type']??'')==='repeater'||(isset($child['object_type'])&&$child['object_type']!=='field')) { continue; }
             if(isset($out[$name])) { return array(); }
-            if(Events::definition($name,$child)['writable']) { $out[$name]=$child; }
+            if(Events::definition($name,$child)['writable']&&!Gallery::supported($child)) { $out[$name]=$child; }
         }
         return $out;
     }

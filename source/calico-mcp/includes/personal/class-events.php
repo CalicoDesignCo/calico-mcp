@@ -64,6 +64,7 @@ class Events extends Ability_Pack {
     }
     private static function format($f) {
         $type=$f['type']??'text';
+        if(Gallery::supported($f))return 'jetengine_gallery_ids';
         if($type==='registered') { return in_array($f['registered_type'],array('string','integer','number','boolean'),true)?'registered_'.$f['registered_type']:'read_only'; }
         if($type==='date') { return self::flag($f['is_timestamp']??false)?'date_timestamp_utc':'date_iso'; }
         if($type==='datetime-local') { return self::flag($f['is_timestamp']??false)?'datetime_timestamp':'datetime_local'; }
@@ -77,6 +78,7 @@ class Events extends Ability_Pack {
         $format=self::format($f);
         $out=array('name'=>$key,'label'=>(string)($f['title']??$f['label']??$key),'type'=>$f['type']??'text','storage_format'=>$format,'writable'=>$format!=='read_only','input_note'=>in_array($format,array('date_iso','date_timestamp_utc'),true)?'YYYY-MM-DD; timestamp dates use UTC midnight.':($format==='datetime_timestamp'?'ISO 8601 with explicit offset or Unix seconds.':($format==='read_only'?'Direct replacement is not supported. See initial_rows_supported for new drafts and row_updates_supported for existing rows.':'Use the declared scalar type.')));
         $out['write_support']=Field_Diagnostics::support($f,$format);
+        if($format==='jetengine_gallery_ids')$out['input_note']='Ordered array of unique readable image attachment IDs, maximum 100. [] clears the gallery value, not the attachments. Storage is one JetEngine comma-separated ID string; existing incompatible storage is refused.';
         if(in_array($format,array('select','radio'),true)){$out['options']=array();foreach($f['options']as $option)if(isset($option['key'])&&is_scalar($option['key']))$out['options'][]=array('value'=>(string)$option['key'],'label'=>(string)($option['value']??$option['key']));}
         if($format==='jetengine_single_date'){$out['input_note']='Object patch: date/end_date YYYY-MM-DD; time/end_time HH:MM. Omitted parts are preserved. Empty end_date and end_time clear the end. Single dates only; overnight ends need the following date. Native JetEngine wall-clock timestamps, not UTC instants.';$out['storage_keys']=Advanced_Date::keys($key);}
         return ($f['type']??'')==='repeater'?array_merge($out,Event_Repeaters::describe($f)):$out;
@@ -86,7 +88,7 @@ class Events extends Ability_Pack {
         $type=array('type'=>'string','description'=>'Selected event post-type slug.');
         $id=array('type'=>'integer','minimum'=>1,'description'=>'Event ID returned by event-list.');
         $common=array('post_type'=>$type);
-        $edit=array('title'=>array('type'=>'string','maxLength'=>500,'description'=>'Title of the draft event.'),'content'=>array('type'=>'string','maxLength'=>200000),'excerpt'=>array('type'=>'string','maxLength'=>20000),'featured_image_id'=>array('type'=>'integer','minimum'=>0),'fields'=>array('type'=>'object','additionalProperties'=>true,'description'=>'Selected scalar fields, or structured patches for declared jetengine_single_date fields. Read the schema and exact item first. Omitted fields/date parts are preserved; arbitrary complex/repeater replacement and null deletion are refused.'),'terms'=>array('type'=>'object','additionalProperties'=>array('type'=>'array','maxItems'=>100,'items'=>array('type'=>'integer','minimum'=>1)),'description'=>'Selected taxonomy => complete list of existing term IDs. Omitted taxonomies are preserved.'));
+        $edit=array('title'=>array('type'=>'string','maxLength'=>500,'description'=>'Title of the draft event.'),'content'=>array('type'=>'string','maxLength'=>200000),'excerpt'=>array('type'=>'string','maxLength'=>20000),'featured_image_id'=>array('type'=>'integer','minimum'=>0),'fields'=>array('type'=>'object','additionalProperties'=>true,'description'=>'Selected scalar fields, structured patches for declared jetengine_single_date fields, or ordered image-ID arrays for declared jetengine_gallery_ids. Read the schema and exact item first. Omitted fields/date parts are preserved; arbitrary complex/repeater replacement and null deletion are refused.'),'terms'=>array('type'=>'object','additionalProperties'=>array('type'=>'array','maxItems'=>100,'items'=>array('type'=>'integer','minimum'=>1)),'description'=>'Selected taxonomy => complete list of existing term IDs. Omitted taxonomies are preserved.'));
         $row_updates=array('repeater_updates'=>array('type'=>'array','minItems'=>1,'maxItems'=>25,'description'=>'Change existing repeater cells only. Read event-schema and event-get first. No row creation, deletion, reordering or full-array replacement.','items'=>array('type'=>'object','required'=>array('field','row_key','values'),'additionalProperties'=>false,'properties'=>array('field'=>array('type'=>'string','maxLength'=>128,'description'=>'Selected repeater field.'),'row_key'=>array('type'=>'string','maxLength'=>16,'description'=>'Exact existing row_key from event-get, such as 0 or item-0.'),'values'=>array('type'=>'object','minProperties'=>1,'maxProperties'=>20,'additionalProperties'=>true,'description'=>'Declared writable scalar child names and their new values. Other cells remain unchanged.')))));
         $initial_rows=array('initial_repeater_rows'=>array('type'=>'array','minItems'=>1,'maxItems'=>5,'description'=>'Initial repeater rows for a NEW draft only. Read event-schema first. At most 25 rows total. Cannot add rows to an existing event.','items'=>array('type'=>'object','required'=>array('field','rows'),'additionalProperties'=>false,'properties'=>array('field'=>array('type'=>'string','maxLength'=>128,'description'=>'Selected repeater with initial_rows_supported in event-schema.'),'rows'=>array('type'=>'array','minItems'=>1,'maxItems'=>25,'description'=>'Ordered initial rows, stored with numeric keys starting at 0.','items'=>array('type'=>'object','minProperties'=>1,'maxProperties'=>20,'additionalProperties'=>true,'description'=>'Declared writable child names and supplied scalar values only.'))))));
         $specs=array(
@@ -145,6 +147,7 @@ class Events extends Ability_Pack {
     }
     public static function display($field,$value) {
         $format=self::format($field);
+        if($format==='jetengine_gallery_ids'){$ids=Gallery::ids($value);return is_wp_error($ids)?array('supported'=>false,'reason'=>$ids->get_error_message()):$ids;}
         if($format==='registered_boolean') { return (bool)$value; }
         if($format==='registered_integer' && $value!=='') { return (int)$value; }
         if($format==='registered_number' && $value!=='') { return (float)$value; }
@@ -154,6 +157,7 @@ class Events extends Ability_Pack {
     }
     public static function normalize($key,$field,$value) {
         $format=self::format($field);
+        if($format==='jetengine_gallery_ids')return Gallery::normalize($key,$value);
         if(strpos($format,'registered_')===0) {
             $schema=$field['registered_schema'];
             $kind=$field['registered_type'];
@@ -193,6 +197,7 @@ class Events extends Ability_Pack {
             // JetEngine declares protected business fields without registering WP meta.
             // Their access is gated by the explicit schema selection and edit_post capability.
             $normal=self::normalize($key,$definitions[$key],$value); if(is_wp_error($normal)) { return $normal; }
+            if($post_id&&self::format($definitions[$key])==='jetengine_gallery_ids'){$valid=Gallery::stored($post_id,$key,$normal);if(is_wp_error($valid))return $valid;}
             $out['fields'][$key]=$normal;
         }
         if(array_key_exists('repeater_updates',$args)) {

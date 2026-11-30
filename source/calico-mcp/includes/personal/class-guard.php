@@ -39,7 +39,7 @@ class Guard {
     }
     public static function input_schema($ability) {
         $schema=$ability->get_input_schema(); $name=$ability->get_name();
-        if(in_array(Policy::group($name),array('elementor_full','elementor_full_read'),true)&&isset($schema['properties']['id']))$schema['properties']['id']['description']='Existing post, page or shared Elementor template ID. Use shared-template-list to discover templates. Shared writes need separate permission and may affect many pages.';
+        if(in_array(Policy::group($name),array('elementor_full','elementor_full_read'),true)&&isset($schema['properties']['id']))$schema['properties']['id']['description']='Existing post, page, selected custom item or shared Elementor template ID. Selected custom writes also require custom editing and Elementor enabled for that type. Shared writes need separate permission and may affect many pages.';
         if(in_array(Policy::group($name),array('seo','seo_advanced'),true)) { $schema['properties']['post_id']['description']='Existing post/page ID, or a selected custom item in an enabled status. Custom content SEO requires custom editing, the applicable Yoast permission and the applicable published or other-status editing opt-in.'; }
         if(Policy::writer($name) && !self::creation($name)) {
             $schema['properties']['expected_revision']=array('type'=>'string','description'=>'Revision returned by a fresh get/read of this exact item. A stale revision refuses the edit.','minLength'=>64,'maxLength'=>64);
@@ -93,7 +93,8 @@ class Guard {
         if(!Policy::is_owner(get_current_user_id()) || !Policy::allowed($name)) { return new \WP_Error('calicomcp_denied','This tool is not allowed for this account.'); }
         $args=is_array($input)?$input:array(); $id=self::subject($args); $writer=Policy::writer($name); $creation=self::creation($name);
         if(in_array(Policy::group($name),array('elementor_full','elementor_full_read'),true)&&$id) {
-            $document=get_post($id);if(!$document||(!in_array($document->post_type,array('post','page'),true)&&!Shared_Templates::supported($document)))return new \WP_Error('elementor_document_denied','Use a post, page or supported existing shared Elementor template.');
+            $document=get_post($id);if(!Elementor_Access::supported($document))return new \WP_Error('elementor_document_denied','Use a post, page, selected custom content type or supported shared Elementor template. Select the custom type in Calico MCP before reading it.');
+            if($writer&&Elementor_Access::custom($document)&&!Policy::allowed('calicomcp/cpt-update'))return new \WP_Error('elementor_custom_denied','Selected custom Elementor editing also requires custom content editing.');
             if($writer&&Shared_Templates::supported($document)&&empty(Policy::settings()['shared_templates']))return new \WP_Error('shared_template_denied','Shared-template editing is disabled. This document may affect many pages.');
         }
         if(in_array($name,array('calicomcp/content-trash','calicomcp/content-restore-from-trash'),true))return Trash::execute($ability,$args);
@@ -110,9 +111,11 @@ class Guard {
             $lifecycle=in_array($name,array('calicomcp/content-publish','calicomcp/content-schedule','calicomcp/content-set-status'),true)&&Toolbox::content_type($post);
             $structural=$post&&in_array(Policy::group($name),array('structure','terms'),true)&&Toolbox::content_type($post);
             $shared=$post&&Policy::group($name)==='elementor_full'&&Shared_Templates::supported($post)&&!empty(Policy::settings()['shared_templates']);
-            if(!$post || (!$event && !$structural && !$shared && !$lifecycle && !in_array($post->post_type,array('post','page','attachment'),true))) { return new \WP_Error('unsupported_content_type','Use a supported content type or selected custom draft.'); }
+            $custom_elementor=$post&&Policy::group($name)==='elementor_full'&&Elementor_Access::custom($post)&&Policy::allowed('calicomcp/cpt-update');
+            if(!$post || (!$event && !$structural && !$shared && !$custom_elementor && !$lifecycle && !in_array($post->post_type,array('post','page','attachment'),true))) { return new \WP_Error('unsupported_content_type','Use a supported content type or selected custom draft.'); }
             if($event&&!Policy::editable_status($post,$event_seo||in_array($name,array('calicomcp/cpt-update','calicomcp/cpt-repeater-rows'),true)))return new \WP_Error('content_status_denied','This tool needs the applicable status editing permission. Legacy draft aliases remain draft-only.');
             if(in_array(Policy::group($name),array('seo','seo_advanced'),true)) { $allowed=self::seo_meta($name,$args,$id,$event_seo); if(is_wp_error($allowed)) { return $allowed; } }
+            if($name==='calicomcp/seo-patch'){$plan=SEO_Patch::plan($args);if(is_wp_error($plan))return $plan;}
             if(Policy::group($name)==='elementor_full')foreach(array('_elementor_data','_elementor_edit_mode','_elementor_version','_elementor_template_type') as $meta_key)if(!Events::can_edit_meta($id,$meta_key))return new \WP_Error('elementor_meta_denied','Elementor metadata authorization refused.');
             if(in_array(Policy::group($name),array('elementor','elementor_full'),true)&&!Policy::editable_status($post,Policy::group($name)==='elementor_full'))return new \WP_Error('elementor_status_denied','Enable the applicable status editing permission for full Elementor tools. Legacy widget tools remain draft-only.');
             if($post->post_status==='future'&&!$lifecycle&&strtotime($post->post_date_gmt.' UTC')<time()+120)return new \WP_Error('schedule_imminent','Publication is imminent or overdue. Read the saved status after cron runs before editing.');

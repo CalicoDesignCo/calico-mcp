@@ -8,7 +8,9 @@ if (!defined('ABSPATH')) { exit; }
 class Abilities {
     private static function packs() {
         $packs=array(new \CalicoMCP\Abilities\Packs\Core\Posts_Pack(),new \CalicoMCP\Abilities\Packs\Core\Pages_Pack(),new \CalicoMCP\Abilities\Packs\Core\Media_Pack(),new \CalicoMCP\Abilities\Packs\Core\Revisions_Pack(),new \CalicoMCP\Abilities\Packs\Editing\Editing_Pack(),new Events(),new Content_Types(),new Content_Operations(),new Taxonomies(),new Elementor(),new Shared_Templates(),new Organization(),new Lifecycle(),new Trash());
-        if(Elementor::available())$packs[]=new \CalicoMCP\Abilities\Packs\Elementor\Elementor_Pack();
+        $packs[]=new Capabilities();
+        if(class_exists('WPSEO_Meta'))$packs[]=new SEO_Patch();
+        if(Elementor::available()){$packs[]=new \CalicoMCP\Abilities\Packs\Elementor\Elementor_Pack();$packs[]=new Elementor_Targeted();}
         return $packs;
     }
     public static function init() {

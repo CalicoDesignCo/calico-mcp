@@ -14,6 +14,7 @@ class Field_Diagnostics {
             elseif(in_array($type,array('select','radio'),true)){$code='dynamic_or_multiple_choices';$reason='Only declared static single-choice fields are writable. Dynamic, glossary or multiple-choice storage is not supported.';}
             elseif($type==='media'){$code='media_storage_format';$reason='This media field does not use the supported attachment-ID storage format.';}
         }
+        if($format==='jetengine_gallery_ids'){$code='supported_gallery_ids';$reason='Declared JetEngine attachment-ID gallery storage is supported.';$next='Use an ordered image-ID array in cpt-update fields. Empty array clears the value; existing incompatible/multiple metadata records are refused.';}
         return array('code'=>$code,'reason'=>$reason,'next_step'=>$next);
     }
     public static function explain($a){
@@ -29,7 +30,9 @@ class Field_Diagnostics {
             if(!Policy::editable_status($p,true))$out['blockers'][]='This item status is not enabled for editing.';
             if(!Events::can_edit_meta($p->ID,$key))$out['blockers'][]='WordPress metadata authorization refused this field.';
             if(($f['type']??'')==='advanced-date'&&Advanced_Date::provider()&&!Advanced_Date::view($p->ID,$key)['single_edit_supported'])$out['blockers'][]='This item uses recurring, multiple or malformed date storage; it is read-only.';
-            $out['effective_scalar_write']=!$out['blockers'];
+            if($d['storage_format']==='jetengine_gallery_ids'){$check=Gallery::stored($p->ID,$key,get_post_meta($p->ID,$key,true));if(is_wp_error($check))$out['blockers'][]=$check->get_error_message();}
+            $out['effective_field_write']=!$out['blockers'];
+            $out['effective_scalar_write']=$out['effective_field_write']&&$d['storage_format']!=='jetengine_gallery_ids';
         }else $out['note']='Item-specific status, metadata authorization, stored date configuration and input validation still need checking. No values were sampled.';
         return $out;
     }

@@ -128,6 +128,7 @@ class Admin {
         $audit=Audit_Store::query(array('per_page'=>15));
         if(!$audit['logs']) { echo '<p>No tool calls recorded yet.</p>'; }
         else { echo '<table><thead><tr><th>When</th><th>Tool</th><th>Result</th></tr></thead><tbody>';foreach($audit['logs'] as $row) {echo '<tr><td>'.esc_html(wp_date('M j g:i a',(int)$row['created'])).'</td><td>'.esc_html($row['tool_name']).'</td><td>'.esc_html($row['status']).'</td></tr>';}echo '</tbody></table>'; } echo '</details></div>';
+        Capabilities::render();
         echo '<details><summary>Connection troubleshooting</summary>'; Diagnostics::render(); echo '</details></div>';
     }
 }

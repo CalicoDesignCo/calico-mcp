@@ -25,7 +25,7 @@ class Policy {
     }
     public static function groups() {
         return array(
-            'lifecycle_read'=>array('content-status-get','content-trash-get'),
+            'lifecycle_read'=>array('content-status-get','content-trash-get','capabilities-get'),
             'trash'=>array('content-trash','content-restore-from-trash'),
             'publish'=>array('content-publish'),
             'schedule'=>array('content-schedule'),
@@ -38,11 +38,11 @@ class Policy {
             'terms'=>array('term-create','term-update','content-set-terms'),
             'seo_advanced'=>array('update-breadcrumb-title','update-canonical','update-robots-meta','update-robots-advanced','update-cornerstone','update-schema-types','update-sitemap-inclusion'),
             'elementor_full_read'=>array('elementor-page-read','elementor-render-preview','elementor-list-widget-types','elementor-widget-schema'),
-            'elementor_full'=>array('elementor-page-write','elementor-element-duplicate','elementor-element-move','elementor-element-delete','elementor-element-set-content','elementor-element-set-style'),
+            'elementor_full'=>array('elementor-page-write','elementor-element-duplicate','elementor-element-move','elementor-element-delete','elementor-element-set-content','elementor-element-set-style','elementor-repeater-patch','elementor-style-copy'),
             'read'=>array('post-find','post-get','post-list-all','post-list-published','post-list-drafts','page-find','page-get','page-list-all','page-list-published','page-list-drafts','media-find','media-get','media-list-all','media-list-images','media-count-by-type','revision-get','revision-list-for-post','revision-count-for-post','get-meta-fields','get-focus-keyword','content-find-in-posts','event-schema','event-list','event-get','event-terms'),
             'content'=>array('post-create-draft','post-update','post-set-featured-image','page-create-draft','page-update','page-set-featured-image','content-replace-in-post'),
             'media'=>array('media-upload-from-url','media-upload-file','media-update-title','media-update-alt-text','media-update-caption','media-update-description'),
-            'seo'=>array('update-seo-title','update-meta-description','update-focus-keyword','update-og-tags','update-twitter-card'),
+            'seo'=>array('update-seo-title','update-meta-description','update-focus-keyword','update-og-tags','update-twitter-card','seo-patch'),
             'elementor_read'=>array('elementor-get'),
             'elementor'=>array('elementor-update-draft'),
             'events'=>array('event-create-draft','event-update-draft','cpt-create-draft','cpt-update-draft','cpt-update'),
