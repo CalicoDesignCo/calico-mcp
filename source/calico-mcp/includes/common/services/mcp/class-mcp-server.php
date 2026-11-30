@@ -165,6 +165,16 @@ class MCP_Server {
 	 */
 	const MISSING_GRANT_LOG_CAP = 100;
 
+	/** Current effective names for authenticated owner diagnostics; restores request context. */
+	public static function catalog_names_for_user( $user_id ) {
+		$user=get_userdata((int)$user_id);$saved=self::$allowed_abilities;$stats=self::$exposure_stats;
+		self::set_allowed_abilities(NHI_Store::resolve_for_roles($user?(array)$user->roles:array()));
+		try {
+			$names=array_map(static function($ability){return $ability->get_name();},self::exposed_abilities());
+			return array_values(array_filter($names,static function($name)use($names){return \CalicoMCP\Personal\Policy::listed($name,$names);}));
+		} finally {self::$allowed_abilities=$saved;self::$exposure_stats=$stats;}
+	}
+
 	/**
 	 * How many registered ability names to quote when nothing was exposed. Enough
 	 * to recognise which packs are present, short enough to leave the counts
