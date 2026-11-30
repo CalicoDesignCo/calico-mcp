@@ -1,15 +1,19 @@
 {
-  "Version": "0.1.0-beta.38",
+  "Version": "0.1.0-beta.39",
+  "Checks": 301,
   "Passed": true,
-  "CoreIntegrationChecks": 45,
-  "SelectionRegression": "Passed: 19 current permissions, future addition, disabled controls, Clear all, global/per-CPT isolation, change events and unsaved selection",
-  "BrowserSelectionFixture": "Verified 19 selected and 19 cleared; AI enable remained unchecked",
-  "PackageSHA256": "EC1674D3BA6726520528D048C1036556754131D34F664F53BCFB1ED5EC0E77A6",
-  "ProductionFiles": 94,
+  "NewOperations": 44,
+  "RetainedFeatures": 212,
+  "OAuthCore": 45,
+  "PackageSHA256": "9a4689ee4a5c20e93eb040ba7c6b9627f30f2236b0b9ce2d90e97ab842ffe31b",
+  "ProductionFiles": 99,
+  "PHPFilesParsed": 94,
   "PHP": "8.3",
   "WordPress": "7.1.3",
-  "Yoast": "28.7 official plugin",
+  "Elementor": "4.3.4",
+  "Yoast": "28.7",
+  "JetEngine": "3.8.9.1",
   "HostedInstallationVerified": false,
   "NativeGitHubUpgradeIntoThisVersionVerified": false,
-  "Boundary": "Exact installable ZIP activated and tested in disposable WordPress. Browser fixture uses production selection script and current permission declarations. No production website changes."
+  "AIClientCatalogRefreshVerified": false
 }

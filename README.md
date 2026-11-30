@@ -2,11 +2,17 @@
 
 Direct WordPress MCP tools for one configured administrator. Skills supply workflow instructions; the connector supplies authenticated site operations.
 
-Version: **0.1.0-beta.38**, for staging evaluation. Install the **calico-mcp.zip** release asset, not GitHub's automatic source archive.
+Version: **0.1.0-beta.39**, for staging evaluation. Install the **calico-mcp.zip** release asset, not GitHub's automatic source archive.
 
-Beta38 fixes Select all and Clear all skipping newly added optional editing permissions. The controls now include all enabled checkboxes in their section, including publishing, scheduling, status changes, existing-item editing, template assignment and Trash. Selections take effect only after Save access.
+Beta39 extends Full Elementor to selected custom types, adds effective capability diagnostics, guarded single-item Yoast patches, targeted classic-widget repeater edits and style copying, and declared JetEngine attachment-ID galleries. Existing permissions and native rights remain required; upgrading does not enable editing.
 
 ## Included
+
+- Full Elementor operations on explicitly selected CPTs with custom editing, native Elementor support and applicable status permissions.
+- Effective server capability report with permission/dependency/grant explanations and optional comparison to client-visible tools.
+- One guarded Yoast patch per item, validating all supplied fields, checking readback and retaining one Undo record; advanced fields keep their separate permission.
+- Targeted existing classic-widget repeater text/rich-text cells and explicitly requested visual style copying with fresh source and target revisions.
+- Declared JetEngine attachment-ID galleries, preserving order and attachments; empty arrays clear only the field value.
 
 - WordPress posts/pages, media and metadata; creation and duplication remain drafts. Separate default-off permissions allow Publish, Schedule/reschedule and status changes to Draft, Pending Review or Private.
 - Guarded CPT, repeater, taxonomy, Yoast and full Elementor edits across explicitly enabled statuses. Published editing remains a separate permission. Scheduled edits preserve dates/cron and refuse items due within two minutes.
@@ -35,9 +41,9 @@ Older installations without the updater need one manual beta28-or-newer installa
 
 ## Verification and limits
 
-Beta38 changes only the permission-selection JavaScript and release version/readme. Local selection regression covers all 19 current permissions, future additions, Clear all, disabled controls, section isolation, change events and global/per-CPT selectors. The exact installable ZIP passed 45 core integration checks on disposable WordPress7.1.3/PHP8.3 with official Yoast28.7, including activation, OAuth/PKCE, permission enforcement, guarded content/media/SEO operations, Undo, revocation and audit. A browser fixture verified all 19 permissions select/clear and Enable AI access stays unchanged. See verification-summary.json. Hosted installation and a native Dashboard update into beta38 have not been performed.
+The exact beta39 installable ZIP passed 301 local integration checks: 44 new-operation checks, 212 retained-feature checks and 45 OAuth/core checks. Environment: disposable WordPress7.1.3/PHP8.3, official Elementor4.3.4 and Yoast28.7, archived licensed JetEngine3.8.9.1. Tests cover selected-CPT permissions, native builder requirements, stale edits, source/target preservation, scoped SEO rollback, addon-induced layout rollback, gallery ID storage, image preservation, Undo, publishing/status handling, authentication and updater regressions. All 94 production PHP files parsed on PHP8.3.
 
-Beta37 WP-Optimize discovery compatibility was previously verified locally and on staging; this is retained prior-version evidence. The native GitHub update flow was previously verified from beta28 to beta29. Existing beta28-or-newer installations contain the updater.
+No hosted installation, live Dashboard upgrade into beta39, frontend rendering, search reindexing or AI-client catalog refresh is established by these local tests. Targeted repeater tools update existing classic-widget text cells, not atomic widget props or row creation. Gallery support requires a declared JetEngine ID format; URL/object/custom-table formats remain read-only. The existing updater and compatibility protections are retained. See verification-summary.json and CHANGELOG.md.
 
 ## License
 

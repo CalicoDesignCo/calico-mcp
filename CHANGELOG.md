@@ -12,6 +12,16 @@ Allow explicit ownership recovery when the configured WordPress account no longe
 
 # Changelog
 
+## 0.1.0-beta.39 - November 30, 2026
+
+- Add selected-CPT Full Elementor access with existing custom, native builder and status gates.
+- Explain effective tools, permissions, dependencies and stale server grants.
+- Add one-item Yoast patches with prevalidation, readback, rollback and Undo.
+- Add targeted classic-widget repeater cells and selected visual style copying; refuse bindings and unexpected unrelated layout changes.
+- Support declared JetEngine ID galleries without deleting attachments.
+- Exact ZIP passed 301 disposable local checks. No hosted update or client-catalog refresh claim.
+
+
 ## 0.1.0-beta.38 - November 12, 2026
 
 - Fix Select all and Clear all skipping six newer optional permissions. All enabled permissions in the section are included automatically, including future additions.
