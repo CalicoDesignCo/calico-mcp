@@ -657,6 +657,14 @@ class Elementor_Schema {
 			);
 
 			if ( 'discovery' !== $mode ) {
+				if('repeater'===$type){
+					$entry['row_fields']=array();
+					foreach((array)($control['fields']??array())as $child_name=>$child){
+						$child_name=is_string($child_name)?$child_name:($child['name']??'');
+						$entry['row_fields'][]=array('name'=>$child_name,'type'=>$child['type']??'','targeted_text_write'=>!in_array($control['tab']??'content',array('style','advanced'),true)&&!in_array($child['tab']??'content',array('style','advanced'),true)&&!self::is_non_content_name($child_name)&&in_array($child['type']??'',array('text','textarea','wysiwyg'),true));
+					}
+					$entry['row_patch_note']='Existing rows require exact stored _id, no dynamic/global binding, Full Elementor and applicable item permissions. Other fields remain preserved/read-only.';
+				}
 				if ( isset( $control['default'] ) && '' !== $control['default'] && array() !== $control['default'] ) {
 					$entry['default'] = $control['default'];
 				}

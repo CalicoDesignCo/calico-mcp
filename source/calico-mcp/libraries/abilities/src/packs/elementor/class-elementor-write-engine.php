@@ -159,6 +159,14 @@ class Elementor_Write_Engine {
 		}
 		$result['warnings'] = array_merge( $result['warnings'], $saved['warnings'] );
 
+		if(!empty($options['preserve_tree'])) {
+			$stored_tree=Elementor_Document::tree((int)$post->ID);
+			if(is_wp_error($stored_tree)||self::preservation_state($stored_tree)!==self::preservation_state($tree)) {
+				self::restore((int)$post->ID,$snapshot);
+				return new WP_Error('targeted_preservation_failed','Elementor changed data outside the targeted patch. The previous layout was restored; inspect addon compatibility before retrying.');
+			}
+		}
+
 		$verified = self::verify( (int) $post->ID, $result['changes'], $result['verify_ids'], $result['verify_values'] );
 		if ( is_wp_error( $verified ) ) {
 			return $verified;
@@ -433,6 +441,14 @@ class Elementor_Write_Engine {
 	}
 
 	/** Index authored settings by stable element ID, including nested elements. */
+	private static function preservation_state(array $tree) {
+		// Elementor may materialize the default isInner=false on existing containers.
+		$strip=static function(&$nodes)use(&$strip){foreach($nodes as &$node){if(($node['isInner']??null)===false)unset($node['isInner']);if(!empty($node['elements']))$strip($node['elements']);}};
+		$strip($tree);
+		$sort=static function(&$value)use(&$sort){if(!is_array($value))return;ksort($value);foreach($value as &$child)$sort($child);};$sort($tree);
+		return serialize($tree);
+	}
+
 	private static function settings_by_id( array $tree ) {
 		$out = array();
 		foreach ( $tree as $node ) {

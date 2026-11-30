@@ -655,6 +655,12 @@ class Elementor_Pack extends Ability_Pack {
 									'name'       => Schema::str(),
 									'type'       => Schema::str(),
 									'is_content' => Schema::boolean( __( 'True when this setting holds content rather than styling.', 'calicomcp-abilities' ) ),
+									'row_fields' => Schema::arr(Schema::object(array('name'=>Schema::str(),'type'=>Schema::str(),'targeted_text_write'=>Schema::boolean()))),
+									'row_patch_note' => Schema::str(),
+									'default' => Schema::any_value(),
+									'responsive' => Schema::boolean(),
+									'options' => Schema::arr(Schema::str()),
+									'condition' => Schema::map(),
 								)
 							)
 						),
